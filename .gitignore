@@ -1,0 +1,25 @@
+# Virtual environment
+/.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Raw and processed data
+/data/raw/
+/data/processed/
+
+# Generated model and report outputs
+/models/
+/reports/
+
+# Local Power BI files and credentials
+*.pbix
+*.abf
+.pbi/
+/.env
+/.env.*

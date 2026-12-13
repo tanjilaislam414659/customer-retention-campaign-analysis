@@ -1,0 +1,23 @@
+table ScoreBands
+	lineageTag: d4a0adb9-7ef5-4391-b505-90c475d351fc
+
+	column 'Band Index'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 22725abc-2209-4286-a1a2-26863e6f4d32
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Band Index]
+
+	column 'Probability Band'
+		dataType: string
+		lineageTag: bc0c69b5-7c7e-46f4-b640-86dc8ff0f697
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Probability Band]
+		sortByColumn: 'Band Index'
+
+	partition ScoreBands = calculated
+		mode: import
+		source = DATATABLE("Band Index", INTEGER, "Probability Band", STRING, {{1, "0% to <20%"}, {2, "20% to <40%"}, {3, "40% to <60%"}, {4, "60% to <80%"}, {5, "80% to 100%"}})

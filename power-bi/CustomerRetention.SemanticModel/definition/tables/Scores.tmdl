@@ -1,0 +1,76 @@
+table Scores
+	lineageTag: d9e10065-2847-4971-ba19-ea9899b37e72
+
+	measure 'Distinct Customers' = DISTINCTCOUNT(Scores[customer_id])
+		formatString: #,0
+		lineageTag: 07114006-a389-45a7-badb-932543d6a921
+
+	measure 'Prediction Date' = FORMAT(SELECTEDVALUE(Scores[prediction_date]), "yyyy-mm-dd", "en-US")
+		lineageTag: b84b26c4-9b6e-564a-8b15-aaf9f89d41a7
+
+	measure 'Customer Count Display' = FORMAT([Distinct Customers], "#,0", "en-US")
+		lineageTag: c0138201-723a-5226-8789-ba54b964f15c
+
+	measure 'Average 90-Day Probability' = AVERAGE(Scores[repeat_purchase_probability_90d])
+		formatString: 0.00%
+		lineageTag: ee9010b4-26bb-5b0c-9985-295b043d53ef
+
+	measure 'Customers by Probability Band' = VAR Band = SELECTEDVALUE(ScoreBands[Band Index]) RETURN IF(NOT ISBLANK(Band), COALESCE(CALCULATE([Distinct Customers], Scores[Score Band Index] = Band), 0))
+		formatString: #,0
+		lineageTag: 6f40bd45-ba8b-5908-b42b-544ab44a8f04
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: a4a02e4f-28d1-4156-9a65-6f3ad68f8c43
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column prediction_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 35b83531-4024-4318-ae75-d81d8dd084ee
+		summarizeBy: none
+		sourceColumn: prediction_date
+
+		variation Variation
+			isDefault
+			relationship: b474eb47-a88d-43a4-a77f-1259fa8027f1
+			defaultHierarchy: LocalDateTable_4c569473-9577-4774-b7f0-e4afd9412799.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column repeat_purchase_probability_90d
+		dataType: double
+		lineageTag: c85eb450-6137-45be-b1e1-1a10e97932de
+		summarizeBy: none
+		sourceColumn: repeat_purchase_probability_90d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Score Band Index' = VAR P = Scores[repeat_purchase_probability_90d] RETURN SWITCH(TRUE(), ISBLANK(P) || P < 0 || P > 1, BLANK(), P < 0.2, 1, P < 0.4, 2, P < 0.6, 3, P < 0.8, 4, 5)
+		dataType: int64
+		isHidden
+		lineageTag: d48dfc0f-a933-577a-8749-bd59be4c862d
+		summarizeBy: none
+
+	partition Scores = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(ProjectFolder, {"\", "/"}) & "\reports\customer_scores_2011-09-01.csv"),[Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Change Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}}),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Change Type", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"customer_id", type text}, {"prediction_date", type date}, {"repeat_purchase_probability_90d", type number}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

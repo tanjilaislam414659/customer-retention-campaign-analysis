@@ -1,0 +1,4 @@
+relationship b474eb47-a88d-43a4-a77f-1259fa8027f1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Scores.prediction_date
+	toColumn: LocalDateTable_4c569473-9577-4774-b7f0-e4afd9412799.Date

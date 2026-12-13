@@ -1,0 +1,89 @@
+table CampaignComparisons
+	lineageTag: b36592bc-22f2-558a-a308-a4077cd10e53
+
+	column 'Lift Display' = FORMAT(CampaignComparisons[conversion_lift_pp], "+0.000;-0.000;0.000", "en-US")
+		dataType: string
+		lineageTag: 7bc645ef-1c29-52cf-936b-6fffbc703671
+		summarizeBy: none
+
+	column 'Conversion Interval Display' = "[" & FORMAT(CampaignComparisons[conversion_ci95_lower_pp_unadjusted], "+0.000;-0.000;0.000", "en-US") & ", " & FORMAT(CampaignComparisons[conversion_ci95_upper_pp_unadjusted], "+0.000;-0.000;0.000", "en-US") & "]"
+		dataType: string
+		lineageTag: 55b6e5ba-7922-5016-a56d-26a44902b8d4
+		summarizeBy: none
+
+	column 'Holm P Display' = FORMAT(CampaignComparisons[conversion_p_value_holm], "0.000E+00", "en-US")
+		dataType: string
+		lineageTag: d411f698-cdcf-5875-993f-037fc0034b9b
+		summarizeBy: none
+
+	column treatment_arm
+		dataType: string
+		lineageTag: 7e41a36b-bc13-52b1-8575-f5ed739bcfdd
+		summarizeBy: none
+		sourceColumn: treatment_arm
+
+	column control_arm
+		dataType: string
+		lineageTag: 3bdd1701-f619-57d3-a29e-2bf93f19b6e9
+		summarizeBy: none
+		sourceColumn: control_arm
+
+	column conversion_lift_pp
+		dataType: double
+		lineageTag: 4607f51f-f7e8-544e-a0e6-a2eeff00cea9
+		summarizeBy: none
+		sourceColumn: conversion_lift_pp
+
+	column conversion_ci95_lower_pp_unadjusted
+		dataType: double
+		lineageTag: b24cd7d8-36e1-5a94-9e65-aa1d16b3828a
+		summarizeBy: none
+		sourceColumn: conversion_ci95_lower_pp_unadjusted
+
+	column conversion_ci95_upper_pp_unadjusted
+		dataType: double
+		lineageTag: b92bb151-2ec5-5388-a5c2-41e2dd312581
+		summarizeBy: none
+		sourceColumn: conversion_ci95_upper_pp_unadjusted
+
+	column conversion_p_value_two_sided
+		dataType: double
+		lineageTag: 0319096e-eed5-588d-b512-ed7fbe39e3e0
+		summarizeBy: none
+		sourceColumn: conversion_p_value_two_sided
+
+	column conversion_p_value_holm
+		dataType: double
+		lineageTag: 6bdb57aa-5444-52d7-b6da-758c944cea82
+		summarizeBy: none
+		sourceColumn: conversion_p_value_holm
+
+	column spend_difference_usd_per_customer
+		dataType: double
+		lineageTag: 620bae2c-c98a-5ce9-816e-d9fdf12df73e
+		summarizeBy: none
+		sourceColumn: spend_difference_usd_per_customer
+
+	column spend_ci95_lower_usd_per_customer_unadjusted
+		dataType: double
+		lineageTag: d61423c4-fa88-5e0e-80c1-275b1cc38c1a
+		summarizeBy: none
+		sourceColumn: spend_ci95_lower_usd_per_customer_unadjusted
+
+	column spend_ci95_upper_usd_per_customer_unadjusted
+		dataType: double
+		lineageTag: cbeb116a-2af3-5905-ba72-1ff7b9fa6c02
+		summarizeBy: none
+		sourceColumn: spend_ci95_upper_usd_per_customer_unadjusted
+
+	partition CampaignComparisons = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(ProjectFolder, {"\", "/"}) & "\reports\campaign_treatment_comparisons.csv"), [Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"treatment_arm", type text}, {"control_arm", type text}, {"conversion_lift_pp", type number}, {"conversion_ci95_lower_pp_unadjusted", type number}, {"conversion_ci95_upper_pp_unadjusted", type number}, {"conversion_p_value_two_sided", type number}, {"conversion_p_value_holm", type number}, {"spend_difference_usd_per_customer", type number}, {"spend_ci95_lower_usd_per_customer_unadjusted", type number}, {"spend_ci95_upper_usd_per_customer_unadjusted", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

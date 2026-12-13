@@ -1,0 +1,4 @@
+expression ProjectFolder = "SET_PROJECT_FOLDER" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d7914e28-1155-54e2-a7a6-b2b7d19d0947
+
+	annotation PBI_ResultType = Text
